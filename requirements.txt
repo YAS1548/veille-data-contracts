@@ -1,0 +1,9 @@
+flask
+requests
+feedparser
+beautifulsoup4
+pandas
+nltk
+apscheduler
+python-dotenv
+pytest
