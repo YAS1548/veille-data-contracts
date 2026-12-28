@@ -1,8 +1,3 @@
-"""Base de données du projet (membre 1).
-
-SQLite est inclus dans Python : rien à installer.
-La base est un simple fichier, veille.db, créé automatiquement.
-"""
 import sqlite3
 from contextlib import closing
 from pathlib import Path
@@ -25,7 +20,7 @@ def connecter():
 
 
 def creer_table():
-    """Crée la table articles si elle n'existe pas encore."""
+    """Crée les tables si elles n'existent pas encore."""
     with closing(connecter()) as connexion, connexion:
         connexion.execute("""
             CREATE TABLE IF NOT EXISTS articles (
@@ -40,6 +35,13 @@ def creer_table():
                 axe              TEXT,
                 resume           TEXT,
                 breaking_change  INTEGER DEFAULT 0
+            )
+        """)
+        # Mémoire des alertes, pour ne jamais envoyer deux fois la même
+        connexion.execute("""
+            CREATE TABLE IF NOT EXISTS alertes_envoyees (
+                url        TEXT PRIMARY KEY,
+                date_envoi TEXT DEFAULT CURRENT_TIMESTAMP
             )
         """)
 
@@ -97,6 +99,24 @@ def lister(axe=None, source=None, date=None, texte=None):
     for article in articles:
         article["breaking_change"] = bool(article["breaking_change"])
     return articles
+
+
+def urls_deja_alertees():
+    """Renvoie les url des articles déjà envoyés par e-mail."""
+    creer_table()
+    with closing(connecter()) as connexion:
+        lignes = connexion.execute("SELECT url FROM alertes_envoyees")
+        return {ligne["url"] for ligne in lignes}
+
+
+def marquer_alertes(articles):
+    """Note que ces articles ont été envoyés par e-mail."""
+    creer_table()
+    with closing(connecter()) as connexion, connexion:
+        connexion.executemany(
+            "INSERT OR IGNORE INTO alertes_envoyees (url) VALUES (?)",
+            [(article["url"],) for article in articles],
+        )
 
 
 if __name__ == "__main__":

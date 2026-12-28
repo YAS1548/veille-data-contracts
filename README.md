@@ -119,3 +119,18 @@ Toutes les parties s'échangent des listes d'articles dans ce format :
 
 - Si vous ajoutez une bibliothèque, écrivez son nom dans `requirements.txt` et prévenez l'équipe. Les autres relancent `pip install -r requirements.txt`.
 
+## 6. Lancer l'outil
+
+Copiez d'abord `.env.example` sous le nom `.env` et remplissez-le :
+
+```powershell
+copy .env.example .env
+```
+
+Puis lancez toute la chaîne :
+
+```powershell
+python main.py
+```
+
+Pour repartir d'une base vide, supprimez le fichier `veille.db`.
