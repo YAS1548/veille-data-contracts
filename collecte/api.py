@@ -32,9 +32,12 @@ def collecter_github():
 
     headers = {
         "Accept": "application/vnd.github+json",
-        "Authorization": f"Bearer {GITHUB_TOKEN}",
         "X-GitHub-Api-Version": "2022-11-28"
     }
+
+    # Sans token, on n'envoie pas "Bearer None" : GitHub refuserait
+    if GITHUB_TOKEN:
+        headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
 
     for repo in GITHUB_REPOS:
 
@@ -50,18 +53,19 @@ def collecter_github():
 
             response.raise_for_status()
 
-            releases = response.json()
+            for release in response.json():
 
-            for release in releases:
+                nom = release.get("name") or release.get("tag_name", "")
 
                 article = {
-                    "titre": release.get("name") or release.get("tag_name", ""),
+                    # Le nom du dépôt permet de savoir de quel outil on parle
+                    "titre": f"{repo} {nom}".strip(),
                     "url": release.get("html_url", ""),
                     "source": "github",
                     "type": "release",
                     "date_publication": (
-                        release.get("published_at", "")[:10]
-                    ),
+                        release.get("published_at") or ""
+                    )[:10],
                     "contenu": release.get("body") or ""
                 }
 
@@ -142,85 +146,63 @@ def collecter_arxiv():
     return articles
 
 
+
 def collecter_hackernews():
 
     articles = []
 
-    base_url = "https://hacker-news.firebaseio.com/v0/"
+    url = "https://hn.algolia.com/api/v1/search_by_date"
 
-    mots_cles = [
+    recherches = [
         "data contract",
         "data reliability",
         "data mesh",
-        "data quality",
-        "schema"
+        "schema registry"
     ]
 
-    try:
+    for recherche in recherches:
 
-        response = requests.get(
-            base_url + "newstories.json",
-            timeout=15
-        )
+        try:
 
-        response.raise_for_status()
+            response = requests.get(
+                url,
+                params={
+                    "query": f'"{recherche}"',
+                    "tags": "story",
+                    "hitsPerPage": 20
+                },
+                timeout=15
+            )
 
-        story_ids = response.json()[:30]
+            response.raise_for_status()
 
-        for story_id in story_ids:
+            for story in response.json().get("hits", []):
 
-            try:
+                titre = story.get("title") or ""
+                texte = nettoyer_html(story.get("story_text") or "")
 
-                item_response = requests.get(
-                    f"{base_url}item/{story_id}.json",
-                    timeout=15
+                # On garde seulement si l'expression est vraiment présente
+                if recherche not in f"{titre} {texte}".lower():
+                    continue
+
+                lien_hn = (
+                    "https://news.ycombinator.com/item?id="
+                    f"{story.get('objectID')}"
                 )
-
-                item_response.raise_for_status()
-
-                story = item_response.json()
-
-                if not story or story.get("type") != "story":
-                    continue
-
-                titre = story.get("title", "")
-
-                texte = story.get("text", "")
-
-                contenu = titre + " " + texte
-
-                if not any(
-                    mot in contenu.lower()
-                    for mot in mots_cles
-                ):
-                    continue
-
-                date = datetime.fromtimestamp(
-                    story.get("time", 0),
-                    tz=timezone.utc
-                ).strftime("%Y-%m-%d")
 
                 article = {
                     "titre": titre,
-                    "url": story.get(
-                        "url",
-                        f"https://news.ycombinator.com/item?id={story_id}"
-                    ),
+                    "url": story.get("url") or lien_hn,
                     "source": "hackernews",
                     "type": "article",
-                    "date_publication": date,
-                    "contenu": nettoyer_html(texte)
+                    "date_publication": (story.get("created_at") or "")[:10],
+                    "contenu": texte
                 }
 
                 articles.append(article)
 
-            except requests.RequestException as error:
-                print(
-                    f"Erreur pour Hacker News {story_id}: {error}"
-                )
-
-    except requests.RequestException as error:
-        print(f"Erreur Hacker News : {error}")
+        except requests.RequestException as error:
+            print(f"Erreur Hacker News ({recherche}) : {error}")
 
     return articles
 
