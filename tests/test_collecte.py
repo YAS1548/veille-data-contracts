@@ -99,3 +99,38 @@ def test_panne_reseau(monkeypatch):
 
     monkeypatch.setattr(api.requests, "get", panne)
     assert api.collecter_api() == []
+
+
+
+import feedparser
+
+from collecte import rss
+
+XML_RSS = ('<rss version="2.0"><channel><item><title>T</title><link>http://a.com/1</link>'
+           '<pubDate>Mon, 28 Dec 2026 10:00:00 GMT</pubDate>'
+           '<description>&lt;b&gt;monde&lt;/b&gt;</description></item></channel></rss>')
+
+
+def test_rss_format_commun():
+    article = rss.convertir(feedparser.parse(XML_RSS).entries[0])
+    for champ in CHAMPS:
+        assert champ in article, f"Champ manquant : {champ}"
+    assert article["date_publication"] == "2026-12-28"
+    assert article["contenu"] == "monde"
+
+
+def test_rss_flux_en_panne():
+    assert rss.lire_flux("adresse-invalide") == []
+
+
+def test_rss_doublons():
+    articles = [{"titre": "T", "url": "http://www.a.com/x/?utm_source=z"},
+                {"titre": "T", "url": "https://a.com/x"}]
+    assert len(rss.supprimer_doublons(articles)) == 1
+
+
+def test_rss_scraping():
+    liste = '<a href="/blog/un">1</a><a href="/about">x</a>'
+    assert rss.liens_articles(liste, "https://a.com/blog") == ["https://a.com/blog/un"]
+    page = '<h1>Titre</h1><article>Texte</article>'
+    assert rss.extraire(page, "https://a.com/blog/un")["contenu"] == "Texte"    
