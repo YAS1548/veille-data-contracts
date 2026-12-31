@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Articles · Veille Data Contracts{% endblock %}
+{% block content %}
+<h1 class="mb-4">Articles</h1>
+<form class="row g-3 align-items-end mb-4" method="get" action="{{ url_for('page_articles') }}">
+  <div class="col-md-4"><label class="form-label" for="q">Recherche</label><input class="form-control" id="q" name="q" value="{{ filtres.q }}" placeholder="Titre ou contenu"></div>
+  <div class="col-md-2"><label class="form-label" for="axe">Axe</label><select class="form-select" id="axe" name="axe"><option value="">Tous</option>{% for cle, nom in axes.items() %}<option value="{{ cle }}" {% if filtres.axe == cle %}selected{% endif %}>{{ nom }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><label class="form-label" for="source">Source</label><select class="form-select" id="source" name="source"><option value="">Toutes</option>{% for item in sources %}<option value="{{ item }}" {% if filtres.source == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><label class="form-label" for="depuis">Publié depuis</label><input class="form-control" type="date" id="depuis" name="depuis" value="{{ filtres.depuis }}"></div>
+  <div class="col-md-2 d-flex gap-2"><button class="btn btn-primary" type="submit">Filtrer</button><a class="btn btn-outline-secondary" href="{{ url_for('page_articles') }}">Effacer</a></div>
+</form>
+<p class="text-muted">{{ articles|length }} résultat(s)</p>
+{% include "_liste_articles.html" %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Comparatif · Veille Data Contracts{% endblock %}
+{% block content %}
+<h1 class="mb-3">Comparatif des outils suivis</h1>
+<p class="text-muted">Les informations ci-dessous signalent les publications correspondantes présentes dans la base. Les détails techniques (licence, formats et intégration CI/CD) restent à compléter à partir de sources vérifiées.</p>
+<div class="table-responsive"><table class="table table-striped align-middle bg-white">
+<thead><tr><th scope="col">Outil</th><th scope="col">Dernière publication repérée</th><th scope="col">Date</th><th scope="col">Source</th></tr></thead>
+<tbody>{% for outil in outils %}<tr><th scope="row">{{ outil.nom }}</th>{% if outil.article %}<td><a href="{{ outil.article.url }}">{{ outil.article.titre }}</a></td><td>{{ outil.article.date_publication or "—" }}</td><td>{{ outil.article.source }}</td>{% else %}<td colspan="3" class="text-muted">Aucune publication repérée dans la base</td>{% endif %}</tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

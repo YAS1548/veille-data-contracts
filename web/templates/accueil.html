@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Accueil · Veille Data Contracts{% endblock %}
+{% block content %}
+<h1 class="mb-4">Tableau de bord</h1>
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-4"><div class="card h-100"><div class="card-body"><div class="text-muted">Articles suivis</div><div class="display-6">{{ total }}</div></div></div></div>
+  <div class="col-sm-6 col-lg-4"><div class="card h-100"><div class="card-body"><div class="text-muted">Alertes et changements incompatibles</div><div class="display-6">{{ alertes }}</div></div></div></div>
+  <div class="col-sm-12 col-lg-4"><div class="card h-100"><div class="card-body"><div class="text-muted mb-2">Articles par axe</div><canvas id="axesChart" aria-label="Nombre d'articles par axe"></canvas></div></div></div>
+</div>
+<h2 class="h4">Dernières publications</h2>
+{% include "_liste_articles.html" %}
+<a class="btn btn-outline-primary" href="{{ url_for('page_articles') }}">Rechercher dans les articles</a>
+<a class="btn btn-outline-secondary" href="{{ url_for('rapport') }}">Télécharger le rapport HTML</a>
+<script>
+new Chart(document.getElementById('axesChart'), {type:'bar', data:{labels:{{ axes.values()|list|tojson }}, datasets:[{label:'Articles', data:{{ par_axe.values()|list|tojson }}, backgroundColor:'#3977b8'}]}, options:{plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+</script>
+{% endblock %}
