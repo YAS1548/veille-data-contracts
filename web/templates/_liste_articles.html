@@ -1,0 +1,15 @@
+{% if articles %}
+<div class="list-group mb-4">
+{% for article in articles %}
+  <article class="list-group-item">
+    <div class="d-flex justify-content-between gap-3 flex-wrap">
+      <h3 class="h6 mb-1"><a href="{{ article.url }}" rel="noopener noreferrer">{{ article.titre }}</a></h3>
+      <small class="text-muted">{{ article.date_publication or "Date inconnue" }}</small>
+    </div>
+    <div class="small text-muted">{{ article.source }} · {{ axes.get(article.axe, "Axe non classé") }}</div>
+    {% if article.resume %}<p class="mb-1 mt-2">{{ article.resume }}</p>{% endif %}
+    {% if article.breaking_change %}<span class="badge text-bg-danger">Breaking change</span>{% endif %}
+  </article>
+{% endfor %}
+</div>
+{% else %}<p class="text-muted">Aucun article ne correspond à cette sélection.</p>{% endif %}

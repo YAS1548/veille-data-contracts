@@ -1,0 +1,6 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Rapport de veille Data Contracts</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;color:#222}li{margin:1rem 0}small{color:#555}</style></head><body>
+<h1>Rapport de veille Data Contracts</h1><p>Généré le {{ date_rapport }} · {{ total }} article(s)</p>
+<h2>Répartition par axe</h2><ul>{% for axe, nombre in par_axe.items() %}<li>{{ axe }} : {{ nombre }}</li>{% endfor %}</ul>
+<h2>Publications</h2>{% if articles %}<ol>{% for article in articles %}<li><a href="{{ article.url }}">{{ article.titre }}</a><br><small>{{ article.source }} · {{ article.date_publication or "Date inconnue" }} · {{ article.axe or "Axe non classé" }}</small>{% if article.resume %}<p>{{ article.resume }}</p>{% endif %}{% if article.breaking_change %}<strong>Breaking change</strong>{% endif %}</li>{% endfor %}</ol>{% else %}<p>Aucun article enregistré pour le moment.</p>{% endif %}
+</body></html>
